@@ -47,6 +47,11 @@ class TestRecordset(common.TransactionCase):
             self.recordset.name,
             "#" + str(self.recordset.id),
         )
+        self.recordset.name = "My recordset"
+        self.assertEqual(
+            "My recordset",
+            self.recordset.name,
+        )
 
     def test_available_importers(self):
         """Available models are propagated from import type."""
