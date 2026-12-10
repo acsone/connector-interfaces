@@ -61,7 +61,12 @@ class ImportRecordset(models.Model):
         "If disabled, matching records will be skipped.",
         default=True,
     )
-    name = fields.Char(compute="_compute_name")
+    name = fields.Char(
+        compute="_compute_name",
+        store=True,
+        readonly=False,
+    )
+    description = fields.Text()
     create_date = fields.Datetime()
     record_ids = fields.One2many("import.record", "recordset_id", string="Records")
     # store info about imports report
@@ -121,9 +126,17 @@ class ImportRecordset(models.Model):
         help="Technical field",
     )
 
+    # id is not an Odoo field, so use a magic field which is always filled in at create
+    @api.depends("create_uid")
     def _compute_name(self):
+        """
+        Use the compute for default value but allows to
+        change the recordset name as users may want to build some different
+        recordset for the same model but with different criteria.
+        """
         for item in self:
-            item.name = f"#{item.id}"
+            if not item.name:
+                item.name = f"#{item.id}"
 
     @api.depends("import_type_id.options")
     def _compute_importable_model_ids(self):
